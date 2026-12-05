@@ -718,7 +718,7 @@
       if(!by[c]) return;
       s+='<div class="ovgroup"><h3>'+c+' · '+by[c].length+'</h3>';
       by[c].forEach(function(o){
-        s+='<a class="ovitem" href="'+esc(o.url)+'"><b>'+esc(o.name)+'</b><small>'+esc(o.date+" · "+o.title.slice(0,42))+'</small></a>';
+        s+='<a class="ovitem" href="'+esc(o.url)+'" target="_blank" rel="noopener"><b>'+esc(o.name)+'</b><small>'+esc(o.date+" · "+o.title.slice(0,42))+'</small></a>';
       });
       s+='</div>';
     });
@@ -763,7 +763,7 @@
     var more="";
     if(p.posts && p.posts.length>1){
       more='<div class="moreposts"><div style="font-size:11px;color:var(--sub);margin-bottom:4px">이 가게를 다룬 글 '+p.posts.length+'편</div>';
-      p.posts.forEach(function(q){ more+='<a href="'+esc(q.u)+'">'+esc(q.d+" · "+q.t.slice(0,44))+'</a>'; });
+      p.posts.forEach(function(q){ more+='<a href="'+esc(q.u)+'" target="_blank" rel="noopener">'+esc(q.d+" · "+q.t.slice(0,44))+'</a>'; });
       more+='</div>';
     }
 
@@ -778,8 +778,8 @@
       '<dl class="rows">'+rows+'</dl>'+
       menus+frame+
       '<div class="actions">'+
-        '<a class="primary" href="'+esc(p.url)+'">블로그 원문 보기</a>'+
-        '<a href="'+esc(p.mapsUrl)+'">지도 앱에서 열기</a>'+
+        '<a class="primary" href="'+esc(p.url)+'" target="_blank" rel="noopener">블로그 원문 보기</a>'+
+        '<a href="'+esc(p.mapsUrl)+'" target="_blank" rel="noopener">지도 앱에서 열기</a>'+
         '<button id="stampToggle" class="'+(isVisited(p.id)?"on":"")+'" data-id="'+esc(p.id)+'">'+(isVisited(p.id)?"✓ 가본 곳":"가봤어요")+'</button>'+
         '<button data-close>닫기</button>'+
       '</div>'+more;
