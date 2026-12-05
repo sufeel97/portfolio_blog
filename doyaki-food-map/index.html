@@ -157,14 +157,14 @@
   .legend span{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--sub)}
   .legend i{width:7px;height:7px;border-radius:50%}
 
-  .land{fill:var(--land);stroke:var(--stroke);stroke-width:1.1;stroke-linejoin:round}
+  .land{fill:var(--land);stroke:var(--stroke);stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   .sea{fill:var(--sea)}
-  .grid line{stroke:var(--grid);stroke-width:.6;opacity:.55}
+  .grid line{stroke:var(--grid);stroke-width:.6;opacity:.55;vector-effect:non-scaling-stroke}
   .clab{fill:var(--sub);font-size:10px;font-family:Pretendard,sans-serif;letter-spacing:.02em;opacity:.85}
   .clab.big{font-size:12.5px;font-weight:600;opacity:.95}
   .pin{cursor:pointer}
-  .pin circle{stroke:var(--card);stroke-width:1.2}
-  .pin text{font-family:Pretendard,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:2.4px;stroke-linejoin:round}
+  .pin circle{stroke:var(--card);stroke-width:1.4px;vector-effect:non-scaling-stroke}
+  .pin text{font-family:Pretendard,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:2.6px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   .pin.dim{opacity:.22}
   .pin.sel circle.halo{stroke:var(--accent)}
 
@@ -409,13 +409,21 @@
     ["구미",36.119,128.344,""],["대구",35.872,128.601,""],["김천",36.140,128.113,""],
     ["평창",37.370,128.390,""],["속초",38.207,128.594,""],["제주",33.499,126.531,""]
   ];
-  (function drawStatic(){
-    var g=el("citylabels"), s="";
+  function drawCityLabels(){
+    var g=el("citylabels"); if(!g) return;
+    if(vb.w<110){ g.innerHTML=""; return; }
+    var wpx=(mapSvg.getBoundingClientRect? mapSvg.getBoundingClientRect().width:0)||mapSvg.clientWidth||360;
+    var pxPerUnit=wpx/vb.w;
+    var fs=(10.5/pxPerUnit).toFixed(2), fsBig=(12/pxPerUnit).toFixed(2), dy=(3.5/pxPerUnit).toFixed(2);
+    var s="";
     for(var i=0;i<cityLabels.length;i++){
       var L=cityLabels[i];
-      s+='<text class="clab '+(L[3]||"")+'" x="'+PX(L[2]).toFixed(1)+'" y="'+(PY(L[1])+3.5).toFixed(1)+'" text-anchor="middle">'+L[0]+'</text>';
+      var f=(L[3]==="big")?fsBig:fs;
+      s+='<text class="clab '+(L[3]||"")+'" x="'+PX(L[2]).toFixed(2)+'" y="'+(PY(L[1])+Number(dy)).toFixed(2)+'" font-size="'+f+'" text-anchor="middle">'+L[0]+'</text>';
     }
     g.innerHTML=s;
+  }
+  (function drawStatic(){
     // graticule every 1 degree
     var gg=el("graticule"), gs="";
     for(var lng=125;lng<=131;lng++){
@@ -460,7 +468,7 @@
 
   function setVB(x,y,w,h){
     vb={x:x,y:y,w:w,h:h};
-    mapSvg.setAttribute("viewBox", x.toFixed(1)+" "+y.toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" ");
+    mapSvg.setAttribute("viewBox", x.toFixed(2)+" "+y.toFixed(2)+" "+w.toFixed(2)+" "+h.toFixed(2));
   }
   function animateTo(t){
     if(anim) cancelAnimationFrame(anim);
@@ -469,7 +477,7 @@
     function step(now){
       var k=Math.min(1,(now-t0)/dur), e=ease(k);
       setVB(from.x+(t.x-from.x)*e, from.y+(t.y-from.y)*e, from.w+(t.w-from.w)*e, from.h+(t.h-from.h)*e);
-      if(k<1) anim=requestAnimationFrame(step); else { anim=null; drawPins(); drawRoadLabels(); drawStations(); drawScale(); }
+      if(k<1) anim=requestAnimationFrame(step); else { anim=null; drawPins(); drawCityLabels(); drawRoadLabels(); drawStations(); drawScale(); }
     }
     anim=requestAnimationFrame(step);
   }
@@ -481,7 +489,8 @@
       minx=Math.min(minx,c[0]); maxx=Math.max(maxx,c[0]);
       miny=Math.min(miny,c[1]); maxy=Math.max(maxy,c[1]);
     });
-    var pad = Math.max(14, Math.min(70, Math.max(maxx-minx, maxy-miny)*0.16));
+    var span = Math.max(maxx-minx, maxy-miny);
+    var pad = Math.max(1.5, Math.min(60, span*0.18));
     var w=maxx-minx+pad*2, h=maxy-miny+pad*2;
     // keep aspect ratio of the container (use 1:1.06 map aspect as base)
     var ar = 1.02;
@@ -514,13 +523,15 @@
     var g=el("roadlabels");
     if(!g) return;
     if(vb.w>150){ g.innerHTML=""; return; }
-    var cx=vb.x+vb.w/2, cy=vb.y+vb.h/2, s="", n=0;
+    var wpx=((mapSvg.getBoundingClientRect? mapSvg.getBoundingClientRect().width:0)||mapSvg.clientWidth||360);
+    var pxPerUnit=wpx/vb.w;
+    var s="", n=0;
     var list=(DATA.roads||[]).slice().sort(function(a,b){return b.n-a.n;}).slice(0,40);
-    var fs=Math.max(5.4, 9.0*vb.w/380);
-    for(var i=0;i<list.length && n<12;i++){
+    var fs=(10.0/pxPerUnit);
+    for(var i=0;i<list.length && n<8;i++){
       var r=list[i], x=PX(r.lng), y=PY(r.lat);
-      if(x<vb.x-10||x>vb.x+vb.w+10||y<vb.y-10||y>vb.y+vb.h+10) continue;
-      s+='<text class="clab" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+fs.toFixed(1)+'" text-anchor="middle" opacity=".55">'+r.name+'</text>';
+      if(x<vb.x||x>vb.x+vb.w||y<vb.y||y>vb.y+vb.h) continue;
+      s+='<text class="clab" x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" font-size="'+fs.toFixed(2)+'" text-anchor="middle" opacity=".55">'+r.name+'</text>';
       n++;
     }
     g.innerHTML=s;
@@ -531,14 +542,14 @@
     var show = vb.w<260;
     var s="";
     var pxPerUnit=((mapSvg.getBoundingClientRect? mapSvg.getBoundingClientRect().width:0)||mapSvg.clientWidth||360)/vb.w;
-    var sz=Math.max(2.2, 3.6/pxPerUnit), fs=Math.max(5.2, 9.2/pxPerUnit);
+    var sz=3.4/pxPerUnit, fs=9.5/pxPerUnit, yOff=3.5/pxPerUnit;
     for(var i=0;i<list.length;i++){
       var st=list[i], x=PX(st.lng), y=PY(st.lat);
       var inView = (x>vb.x-8 && x<vb.x+vb.w+8 && y>vb.y-8 && y<vb.y+vb.h+8);
       if(!inView) continue;
-      s+='<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')">'+
-         '<rect x="'+(-sz).toFixed(1)+'" y="'+(-sz).toFixed(1)+'" width="'+(sz*2).toFixed(1)+'" height="'+(sz*2).toFixed(1)+'" rx="'+(sz*0.35).toFixed(1)+'" fill="var(--card)" stroke="var(--sub)" stroke-width="'+(sz*0.32).toFixed(1)+'"/>'+
-         (show?'<text x="0" y="'+(-sz-2.5).toFixed(1)+'" text-anchor="middle" font-size="'+fs.toFixed(1)+'" fill="var(--sub)" font-family="Pretendard,sans-serif" opacity=".9">'+st.name+'</text>':'')+
+      s+='<g transform="translate('+x.toFixed(2)+','+y.toFixed(2)+')">'+
+         '<rect x="'+(-sz).toFixed(2)+'" y="'+(-sz).toFixed(2)+'" width="'+(sz*2).toFixed(2)+'" height="'+(sz*2).toFixed(2)+'" rx="'+(sz*0.35).toFixed(2)+'" fill="var(--card)" stroke="var(--sub)" style="vector-effect:non-scaling-stroke;stroke-width:1.2px"/>'+
+         (show?'<text x="0" y="'+(-sz-yOff).toFixed(2)+'" text-anchor="middle" font-size="'+fs.toFixed(2)+'" fill="var(--sub)" font-family="Pretendard,sans-serif" opacity=".9">'+st.name+'</text>':'')+
          '</g>';
     }
     g.innerHTML=s;
@@ -563,20 +574,20 @@
     var vis=visiblePlaces();
     var wpx = (mapSvg.getBoundingClientRect? mapSvg.getBoundingClientRect().width:0) || mapSvg.clientWidth || 360;
     var pxPerUnit = wpx/vb.w;
-    var r = Math.max(4.4/pxPerUnit, Math.min(22, 5.0/pxPerUnit));
+    var r = (vis.length>35 ? 5.0 : 6.2)/pxPerUnit;
     var showLabel = vis.length<=22 && vb.w<380;
-    var fs = Math.max(5.5, 9.8/pxPerUnit);
+    var fs = 9.8/pxPerUnit, yOff = 3.5/pxPerUnit;
     var s="";
     for(var i=0;i<vis.length;i++){
       var p=vis[i], c=pinXY(p);
       var col=(CAT[p.cat]||{}).c||"var(--accent)";
       var sel = st.sel===p.id;
-      s+='<g class="pin'+(sel?" sel":"")+'" data-id="'+esc(p.id)+'" transform="translate('+c[0].toFixed(1)+','+c[1].toFixed(1)+')">';
-      if(sel) s+='<circle class="halo" r="'+(r*2.6).toFixed(1)+'" fill="none" stroke="var(--accent)" stroke-width="'+(r*0.6).toFixed(1)+'" opacity=".55"/>';
-      s+='<circle r="'+r.toFixed(1)+'" fill="'+col+'"'+(p.status==="CLOSED_PERMANENTLY"?' stroke-dasharray="2 2"':'')+'/>';
-      if(isVisited(p.id)) s+='<circle r="'+(r*0.42).toFixed(1)+'" fill="var(--pin-ink)"/>';
+      s+='<g class="pin'+(sel?" sel":"")+'" data-id="'+esc(p.id)+'" transform="translate('+c[0].toFixed(2)+','+c[1].toFixed(2)+')">';
+      if(sel) s+='<circle class="halo" r="'+(r*2.4).toFixed(2)+'" fill="none" stroke="var(--accent)" style="vector-effect:non-scaling-stroke;stroke-width:2px" opacity=".55"/>';
+      s+='<circle r="'+r.toFixed(2)+'" fill="'+col+'"'+(p.status==="CLOSED_PERMANENTLY"?' stroke-dasharray="2 2"':'')+'/>';
+      if(isVisited(p.id)) s+='<circle r="'+(r*0.42).toFixed(2)+'" fill="var(--pin-ink)"/>';
       if(showLabel || sel){
-        s+='<text x="0" y="'+(-r-3).toFixed(1)+'" text-anchor="middle" font-size="'+fs.toFixed(1)+'" font-weight="600">'+esc(p.name.replace(/\s*\(.*?\)\s*/g," ").slice(0,16))+'</text>';
+        s+='<text x="0" y="'+(-r-yOff).toFixed(2)+'" text-anchor="middle" font-size="'+fs.toFixed(2)+'" font-weight="600">'+esc(p.name.replace(/\s*\(.*?\)\s*/g," ").slice(0,16))+'</text>';
       }
       s+='</g>';
     }
@@ -597,11 +608,11 @@
     var needBox = (st.g!=="all") || !!st.q || st.visitedOnly;
     if(!needBox || vis.length===0){
       var t={x:0,y:0,w:MAPW,h:MAPH};
-      if(animate) animateTo(t); else { setVB(t.x,t.y,t.w,t.h); drawPins(); }
+      if(animate) animateTo(t); else { setVB(t.x,t.y,t.w,t.h); drawPins(); drawCityLabels(); drawRoadLabels(); drawStations(); drawScale(); }
       return;
     }
     var t=fitPoints(vis);
-    if(animate) animateTo(t); else { setVB(t.x,t.y,t.w,t.h); drawPins(); drawRoadLabels(); drawStations(); drawScale(); }
+    if(animate) animateTo(t); else { setVB(t.x,t.y,t.w,t.h); drawPins(); drawCityLabels(); drawRoadLabels(); drawStations(); drawScale(); }
   }
 
   /* ---------- chips ---------- */
@@ -811,7 +822,7 @@
   function boot(){
     renderRegionChips(); renderCatChips(); renderList(); renderOverseas(); renderLegend(); updateHeader();
     setVB(0,0,MAPW,MAPH);
-    drawPins(); drawRoadLabels(); drawStations(); drawScale();
+    drawPins(); drawCityLabels(); drawRoadLabels(); drawStations(); drawScale();
     setTimeout(function(){ fitView(false); },60);
   }
   window.addEventListener("resize", function(){ drawPins(); });
