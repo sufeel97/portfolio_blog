@@ -163,9 +163,9 @@
   .land{fill:var(--land);stroke:var(--stroke);stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   .sea{fill:var(--sea)}
   .grid line{stroke:var(--grid);stroke-width:.6;opacity:.55;vector-effect:non-scaling-stroke}
-  .clab{fill:var(--sub);font-family:Pretendard,sans-serif;letter-spacing:.02em;opacity:.9;paint-order:stroke fill;stroke:rgba(255,252,246,0.92);stroke-width:2.6px;stroke-linejoin:round}
+  .clab{fill:var(--sub);font-family:Pretendard,sans-serif;letter-spacing:.02em;opacity:.9;paint-order:stroke fill;stroke:rgba(255,252,246,0.94);stroke-linejoin:round}
   .clab.big{font-weight:700;opacity:.95}
-  .pin text{paint-order:stroke fill;stroke:rgba(255,252,246,0.95);stroke-width:3px;stroke-linejoin:round}
+  .pin text{paint-order:stroke fill;stroke:rgba(255,252,246,0.95);stroke-linejoin:round}
   .pin{cursor:pointer}
   .pin circle{stroke:var(--card);stroke-width:1.4px;vector-effect:non-scaling-stroke}
   .pin text{font-family:Pretendard,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:2.6px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -579,7 +579,7 @@
       if(hitBox(labelBoxes, sc[0], sc[1], lbl.length*11+14, 18)) continue;
       labelBoxes.push([sc[0], sc[1], lbl.length*11+14, 18]);
       var f=(L[3]==="big")?fsBig:fs;
-      s+='<text class="clab '+(L[3]||"")+'" x="'+ux.toFixed(2)+'" y="'+uy.toFixed(2)+'" font-size="'+f+'" text-anchor="middle">'+lbl+'</text>';
+      s+='<text class="clab '+(L[3]||"")+'" x="'+ux.toFixed(2)+'" y="'+uy.toFixed(2)+'" font-size="'+f+'" stroke-width="'+(2.4/pxPerUnit).toFixed(3)+'" text-anchor="middle">'+lbl+'</text>';
     }
     g.innerHTML=s;
   }
@@ -702,7 +702,7 @@
       var w=r.name.length*9.5+18, h=20;
       if(hitBox(labelBoxes, sc[0], sc[1], w, h)) continue;
       labelBoxes.push([sc[0], sc[1], w, h]);
-      s+='<text class="clab" x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" font-size="'+fs.toFixed(2)+'" text-anchor="middle" opacity=".78">'+r.name+'</text>';
+      s+='<text class="clab" x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" font-size="'+fs.toFixed(2)+'" stroke-width="'+(2.2/pxPerUnit).toFixed(3)+'" text-anchor="middle" opacity=".78">'+r.name+'</text>';
       n++;
     }
     g.innerHTML=s;
@@ -723,7 +723,7 @@
       s+='<g transform="translate('+x.toFixed(2)+','+y.toFixed(2)+')">'+
          '<circle r="'+sz.toFixed(2)+'" fill="#4c6b9b" stroke="#ffffff" style="vector-effect:non-scaling-stroke;stroke-width:1.6px"/>'+
          '<circle r="'+(sz*0.36).toFixed(2)+'" fill="#ffffff"/>'+
-         (show?'<text class="clab" x="0" y="'+(-sz-yOff).toFixed(2)+'" text-anchor="middle" font-size="'+fs.toFixed(2)+'" font-weight="700" style="fill:#37517a">'+stn.name+'</text>':'')+
+         (show?'<text class="clab" x="0" y="'+(-sz-yOff).toFixed(2)+'" text-anchor="middle" font-size="'+fs.toFixed(2)+'" stroke-width="'+(2.4/pxPerUnit).toFixed(3)+'" font-weight="700" style="fill:#37517a">'+stn.name+'</text>':'')+
          '</g>';
     }
     g.innerHTML=s;
@@ -777,10 +777,10 @@
       var sel = st.sel===p.id;
       s+='<g class="pin'+(sel?" sel":"")+'" data-id="'+esc(p.id)+'" transform="translate('+c[0].toFixed(2)+','+c[1].toFixed(2)+')">';
       if(sel) s+='<circle class="halo" r="'+(r*2.4).toFixed(2)+'" fill="none" stroke="var(--accent)" style="vector-effect:non-scaling-stroke;stroke-width:2px" opacity=".55"/>';
-      s+='<circle r="'+r.toFixed(2)+'" fill="'+col+'"'+(p.status==="CLOSED_PERMANENTLY"?' stroke-dasharray="2 2"':'')+'/>';
-      if(isVisited(p.id)) s+='<circle r="'+(r*0.42).toFixed(2)+'" fill="var(--pin-ink)"/>';
+      s+='<circle r="'+r.toFixed(2)+'" fill="'+col+'" stroke-width="'+(1.4/pxPerUnit).toFixed(3)+'"'+(p.status==="CLOSED_PERMANENTLY"?' stroke-dasharray="'+(2/pxPerUnit).toFixed(3)+' '+(2/pxPerUnit).toFixed(3)+'"':'')+'/>';
+      if(isVisited(p.id)) s+='<circle r="'+(r*0.42).toFixed(2)+'" fill="var(--pin-ink)" stroke="none"/>';
       if(labelMap[p.id]){
-        s+='<text x="0" y="'+(-r-yOff).toFixed(2)+'" text-anchor="middle" font-size="'+fs.toFixed(2)+'" font-weight="600">'+esc(labelMap[p.id])+'</text>';
+        s+='<text x="0" y="'+(-r-yOff).toFixed(2)+'" text-anchor="middle" font-size="'+fs.toFixed(2)+'" stroke-width="'+(2.6/pxPerUnit).toFixed(3)+'" font-weight="600">'+esc(labelMap[p.id])+'</text>';
       }
       s+='</g>';
     }
