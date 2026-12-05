@@ -355,7 +355,7 @@
       legendDot:"가운데 점 = 가본 곳", closed:"폐업", closedDetail:"폐업 표시", noLoc:"위치 미확인",
       visitedMini:"가봄", addr:"주소", hours:"영업시간", mapInfo:"지도 정보",
       closedDay:"휴무", parking:"주차", tel:"전화", memo:"메모",
-      noMap:"'+T('noMap')+'",
+      noMap:"좌표를 확인하지 못해 지도를 띄울 수 없어요. 블로그 원문에서 위치를 확인해 주세요.",
       morePosts:"이 가게를 다룬 글 {n}편", blogBtn:"블로그 원문 보기",
       kakaoBtn:"카카오맵", naverBtn:"네이버 지도", googleBtn:"구글 지도",
       stampOn:"✓ 가본 곳", stampOff:"가봤어요", closeBtn:"닫기",
@@ -986,7 +986,7 @@
     }
 
     var naverUrl="https://map.naver.com/p/search/"+encodeURIComponent(p.name+(p.region?" "+p.region:""));
-    var googleUrl=p.lat!=null?("https://www.google.com/maps/search/?api=1&query="+Number(p.lat).toFixed(6)+","+Number(p.lng).toFixed(6)):("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name));
+    var googleUrl=(p.mapsUrl && p.mapsUrl.indexOf("google.com")>=0)?p.mapsUrl:("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name+(p.addr?(" "+p.addr.split(" ").slice(0,2).join(" ")):(p.region?(" "+p.region):""))));
 
     el("sheetBody").innerHTML=
       '<div class="sname" id="sname">'+esc(dispName(p))+'</div>'+
