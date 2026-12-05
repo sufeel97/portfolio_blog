@@ -778,6 +778,9 @@
       more+='</div>';
     }
 
+    var naverUrl="https://map.naver.com/p/search/"+encodeURIComponent(p.name+(p.region?" "+p.region:""));
+    var googleUrl=p.lat!=null?("https://www.google.com/maps/search/?api=1&query="+Number(p.lat).toFixed(6)+","+Number(p.lng).toFixed(6)):("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name));
+
     el("sheetBody").innerHTML=
       '<div class="sname" id="sname">'+esc(p.name)+'</div>'+
       '<div class="stags"><span class="cat" style="background:'+c+'">'+esc(CAT[p.cat]?CAT[p.cat].short:p.cat)+'</span>'+
@@ -790,7 +793,9 @@
       menus+frame+
       '<div class="actions">'+
         '<a class="primary" href="'+esc(p.url)+'" target="_blank" rel="noopener">블로그 원문 보기</a>'+
-        '<a href="'+esc(p.mapsUrl)+'" target="_blank" rel="noopener">지도 앱에서 열기</a>'+
+        '<a href="'+esc(p.mapsUrl)+'" target="_blank" rel="noopener">카카오맵</a>'+
+        '<a href="'+esc(naverUrl)+'" target="_blank" rel="noopener">네이버 지도</a>'+
+        '<a href="'+esc(googleUrl)+'" target="_blank" rel="noopener">구글 지도</a>'+
         '<button id="stampToggle" class="'+(isVisited(p.id)?"on":"")+'" data-id="'+esc(p.id)+'">'+(isVisited(p.id)?"✓ 가본 곳":"가봤어요")+'</button>'+
         '<button data-close>닫기</button>'+
       '</div>'+more;
