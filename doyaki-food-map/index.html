@@ -716,6 +716,42 @@
 <script id="data" type="application/json">{
  "places": [
   {
+   "name": "고깃자리",
+   "rn": "Gogitjari Dongtan",
+   "addr": "경기도 화성시 동탄구 동탄순환대로10길 88 3628동 1층 147, 148, 149호",
+   "lat": 37.1663592,
+   "lng": 127.1284724,
+   "tel": "0507-1430-7561",
+   "status": "OPERATIONAL",
+   "mapsUrl": "https://map.naver.com/p/entry/place/2065107231",
+   "closed": null,
+   "parking": "무료 — 반도10차 2단지 상가 주차장 (시계탑을 지나 상가 주차장으로 입차)",
+   "notes": [
+    "월~토 17:30~22:30 · 일요일 정기휴무 (네이버 플레이스 2026-12-25 확인)",
+    "삼겹살 한판(500g)·반판(250g) 23,000원 · 냉삼·대패삼겹살·목살대패 한판 22,000원 · 우삼겹 한판 23,000원",
+    "겨울 한정 통영식 굴삼겹 — 반쪽 껍데기 굴이 찜기 바구니에 수북, 넓은 불판 가운데에 올려 김치·두툼한 삼겹살과 함께 구워 먹기",
+    "계절 메뉴 제철알굴·제철석화·제철석화찜 · 사이드 연어(6p)·새우초밥(4p)·계란찜·양념게장 등",
+    "반도10차 2단지 상가 1층 147·148·149호 · 단체 이용 가능·유아의자·무선 인터넷 · 방문자 리뷰 40건(2026-12-25)"
+   ],
+   "cat": "고기·구이",
+   "region": "동탄",
+   "summary": "동탄 산척동 반도유보라 10차 2단지 상가 1층, 스페인산 듀록 숙성 삼겹살·냉삼·대패삼겹살 고기집. 겨울 한정 통영식 굴삼겹은 반쪽 껍데기째 나온 굴을 넓은 불판 가운데에 올려 김치·두툼한 삼겹살과 함께 노릇하게 구워 먹습니다.",
+   "date": "2026. 12. 25.",
+   "url": "https://blog.naver.com/sufeel97/224530719050",
+   "posts": [
+    {
+     "t": "동탄 고깃자리 방문 후기｜겨울 한정 통영식 굴삼겹, 굴과 삼겹살을 한 불판에",
+     "u": "https://blog.naver.com/sufeel97/224530719050",
+     "d": "2026. 12. 25."
+    }
+   ],
+   "hoursFmt": "월~토 17:30~22:30 · 일 휴무",
+   "hoursKind": "next_7_days",
+   "id": "224530719050",
+   "dt": "2026-12-25",
+   "blogTitle": "동탄 고깃자리 방문 후기｜겨울 한정 통영식 굴삼겹, 굴과 삼겹살을 한 불판에"
+  },
+  {
    "name": "화로양미 광교상현역점",
    "rn": "Hwaroyangmi gwanggyosanghyeonyeokjeom",
    "addr": "경기도 용인시 수지구 광교중앙로296번길 6 광교어드벤스힐 1층",
@@ -7025,7 +7061,7 @@
    "summary": "베트남에서 족발, 보쌈을 먹을 수 있다니 너무 좋았습니다. 화정족발에서 족발과 보쌈을 먹었는데요. 진짜 ..."
   }
  ],
- "updated": "2026-12-20",
+ "updated": "2026-12-25",
  "roads": [
   {
    "name": "동탄대로5길",
@@ -8170,7 +8206,7 @@
 
     var frame="";
     if(p.lat!=null){
-      var src="embed/googlemap/"+Number(p.lat).toFixed(6)+","+Number(p.lng).toFixed(6)+",16";
+      var src="https://maps.google.com/maps?q="+Number(p.lat).toFixed(6)+","+Number(p.lng).toFixed(6)+"&z=16&output=embed";
       frame='<div class="mapframe"><iframe src="'+src+'" style="width:100%;height:240px;border:0" loading="lazy"></iframe></div>';
     } else {
       frame='<div class="mapframe"><div class="mapempty">'+esc(T('noMap'))+'</div></div>';
