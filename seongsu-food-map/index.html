@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>성수동 맛집 지도</title>
+<style>
+  :root{
+    --paper:#f6efe1;
+    --paper2:#efe4d0;
+    --card:#fffdf6;
+    --ink:#241f18;
+    --sub:#6d6252;
+    --line:#ddcdb0;
+    --red:#b23b28;
+    --c-meal:#c0442e;
+    --c-bakery:#b57f16;
+    --c-cafe:#2a6a63;
+    --map-land:#f3ead8;
+    --map-park:#c8d8ab;
+    --map-water:#a9cdd6;
+    --map-road:#fffdf6;
+    --map-case:#e3d5bb;
+    --map-minor:#f8f1e2;
+    --shadow:0 1px 0 rgba(36,31,24,.05), 0 10px 24px -16px rgba(36,31,24,.55);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#16130f;
+      --paper2:#1d1913;
+      --card:#211c15;
+      --ink:#f0e7d6;
+      --sub:#a79c88;
+      --line:#3a3328;
+      --red:#e27a60;
+      --c-meal:#e8795f;
+      --c-bakery:#e0aa4b;
+      --c-cafe:#6fc0b4;
+      --map-land:#1d1a14;
+      --map-park:#26301f;
+      --map-water:#1d3a42;
+      --map-road:#2b251c;
+      --map-case:#3a3327;
+      --map-minor:#262119;
+      --shadow:0 1px 0 rgba(0,0,0,.4), 0 10px 24px -16px rgba(0,0,0,.9);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:env(safe-area-inset-bottom);
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:0 14px}
+
+  /* ---------- header ---------- */
+  header.hd{
+    position:sticky;top:0;z-index:30;
+    background:linear-gradient(var(--paper) 72%, rgba(246,239,225,0));
+    padding-top:calc(12px + env(safe-area-inset-top));
+    padding-bottom:8px;
+  }
+  @media (prefers-color-scheme: dark){
+    header.hd{background:linear-gradient(var(--paper) 72%, rgba(22,19,15,0))}
+  }
+  .hdrow{display:flex;align-items:flex-end;gap:10px}
+  h1{
+    font-family:'Do Hyeon','Jua',sans-serif;
+    font-weight:400;
+    font-size:30px;line-height:1.05;margin:0;letter-spacing:.4px;
+  }
+  .sub{margin:5px 0 0;font-size:12.5px;color:var(--sub);line-height:1.4}
+  .stampbox{
+    margin-left:auto;flex:0 0 auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:74px;padding:8px 10px;
+    border:1.5px dashed var(--line);border-radius:14px;
+    background:var(--card);
+    color:var(--red);
+    font-family:'Do Hyeon',sans-serif;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .stampbox .n{font-size:22px;line-height:1}
+  .stampbox .n b{font-weight:400}
+  .stampbox .n i{font-size:11px;font-style:normal;color:var(--sub);margin-left:1px}
+  .stampbox .t{font-size:10.5px;letter-spacing:.6px;color:var(--sub);margin-top:3px;font-family:Pretendard,sans-serif}
+  .stampbox[aria-pressed="true"]{border-style:solid;border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--card))}
+
+  .filters{display:flex;gap:7px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .fchip{
+    flex:0 0 auto;
+    border:1.2px solid var(--line);
+    background:var(--card);
+    color:var(--ink);
+    border-radius:999px;
+    padding:7px 13px;
+    font-size:13px;font-weight:600;
+    font-family:inherit;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .fchip .d{width:8px;height:8px;border-radius:50%;background:var(--sub)}
+  .fchip[data-cat="meal"] .d{background:var(--c-meal)}
+  .fchip[data-cat="bakery"] .d{background:var(--c-bakery)}
+  .fchip[data-cat="cafe"] .d{background:var(--c-cafe)}
+  .fchip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .fchip[aria-pressed="true"] .d{background:var(--paper)}
+
+  /* ---------- layout ---------- */
+  .main{display:grid;gap:14px;margin-top:6px}
+  .col{min-width:0}
+  @media (min-width:880px){
+    .main{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:start;gap:18px}
+    .mapcol{position:sticky;top:128px}
+  }
+
+  /* ---------- map ---------- */
+  .mapcard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:10px 10px 6px;
+    box-shadow:var(--shadow);
+  }
+  .maptitle{display:flex;align-items:baseline;gap:8px;padding:2px 4px 6px}
+  .maptitle b{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:15px;letter-spacing:.3px}
+  .maptitle span{font-size:11.5px;color:var(--sub)}
+  svg#map{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation}
+
+  .land{fill:var(--map-land)}
+  .park{fill:var(--map-park);opacity:.85}
+  .water{fill:var(--map-water)}
+  .roadcase{fill:none;stroke:var(--map-case);stroke-width:20;stroke-linecap:round;stroke-linejoin:round}
+  .roadlane{fill:none;stroke:var(--map-road);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+  .minor{fill:none;stroke:var(--map-minor);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+  .rlab{font-family:Pretendard,sans-serif;font-size:13px;fill:var(--sub);letter-spacing:.4px;pointer-events:none}
+  .wlab{font-family:'Do Hyeon',sans-serif;font-size:17px;fill:#3f6f7d;letter-spacing:1px;opacity:.85;pointer-events:none}
+  @media (prefers-color-scheme: dark){.wlab{fill:#7fb6c4}}
+  .plab{font-family:'Do Hyeon',sans-serif;font-size:16px;fill:#5d6f45;letter-spacing:1px;opacity:.9;pointer-events:none}
+  @media (prefers-color-scheme: dark){.plab{fill:#7f9663}}
+  .station circle{fill:var(--card);stroke-width:3.6}
+  .station.s2 circle{stroke:#2f9e44}
+  .station.sb circle{stroke:#c9a227}
+  .stlab{font-family:Pretendard,sans-serif;font-size:12.5px;font-weight:700;fill:var(--ink);pointer-events:none}
+  .stline{font-family:Pretendard,sans-serif;font-size:9.5px;fill:var(--sub);pointer-events:none}
+
+  .leader{stroke:var(--sub);stroke-width:1.1;stroke-dasharray:2.5 3;opacity:.6}
+  .pin{cursor:pointer}
+  .pin .dot{fill:var(--sub);stroke:var(--card);stroke-width:2}
+  .pin .chip{stroke:var(--card);stroke-width:2.6}
+  .pin .num{font-family:'Do Hyeon',sans-serif;font-size:20px;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .pin[data-cat="meal"] .chip,.pin[data-cat="meal"] .dot{fill:var(--c-meal)}
+  .pin[data-cat="bakery"] .chip,.pin[data-cat="bakery"] .dot{fill:var(--c-bakery)}
+  .pin[data-cat="cafe"] .chip,.pin[data-cat="cafe"] .dot{fill:var(--c-cafe)}
+  .pin.dim{opacity:.16}
+  .pin.sel .chip{stroke:#fff;stroke-width:3.4}
+  .pin.sel .num{font-size:23px}
+  .pin .halo{fill:none;stroke-width:3;opacity:0}
+  .pin[data-cat="meal"] .halo{stroke:var(--c-meal)}
+  .pin[data-cat="bakery"] .halo{stroke:var(--c-bakery)}
+  .pin[data-cat="cafe"] .halo{stroke:var(--c-cafe)}
+  .pin.sel .halo{opacity:.9;animation:halo 1.8s ease-out infinite}
+  @keyframes halo{0%{transform:scale(.85);opacity:.75}70%{transform:scale(1.45);opacity:0}100%{opacity:0}}
+  .pin .halo{transform-box:fill-box;transform-origin:center}
+  .pin.closedplace .chip{fill:#8a8172}
+  @media (prefers-color-scheme: dark){.pin.closedplace .chip{fill:#6a6355}}
+
+  .legend{display:flex;flex-wrap:wrap;gap:12px;padding:7px 6px 4px;font-size:11.5px;color:var(--sub)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .mapnote{margin:2px 6px 4px;font-size:10.5px;color:var(--sub);line-height:1.45}
+
+  /* ---------- list ---------- */
+  .listhead{display:flex;align-items:center;gap:8px;padding:2px 2px 8px}
+  .listhead h2{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:16px;margin:0;letter-spacing:.3px}
+  .listhead .cnt{font-size:12px;color:var(--sub)}
+  .vonly{
+    margin-left:auto;border:1.2px solid var(--line);background:var(--card);color:var(--sub);
+    border-radius:999px;padding:5px 10px;font-size:11.5px;font-family:inherit;cursor:pointer
+  }
+  .vonly[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+
+  ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  li.item{position:relative}
+  .itembtn{
+    width:100%;display:flex;align-items:flex-start;gap:11px;
+    text-align:left;font-family:inherit;color:inherit;
+    background:var(--card);border:1px solid var(--line);border-radius:15px;
+    padding:11px 12px;cursor:pointer;box-shadow:var(--shadow);
+    -webkit-tap-highlight-color:transparent;
+    transition:border-color .15s, transform .12s;
+  }
+  .itembtn:active{transform:scale(.994)}
+  li.item.sel .itembtn{border-color:var(--ink);border-width:1.6px}
+  .num{
+    flex:0 0 auto;width:28px;height:28px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Do Hyeon',sans-serif;font-size:15px;color:#fff;margin-top:1px
+  }
+  .item[data-cat="meal"] .num{background:var(--c-meal)}
+  .item[data-cat="bakery"] .num{background:var(--c-bakery)}
+  .item[data-cat="cafe"] .num{background:var(--c-cafe)}
+  .ittxt{min-width:0;display:flex;flex-direction:column;gap:3px}
+  .itname{font-weight:700;font-size:14.5px;line-height:1.25;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .itmeta{font-size:11.5px;color:var(--sub);line-height:1.35}
+  .ithours{font-size:11.5px;color:var(--sub);line-height:1.35}
+  .badge{
+    font-size:10px;font-weight:700;padding:1.5px 6px;border-radius:6px;
+    background:color-mix(in srgb,var(--c-bakery) 18%,transparent);color:var(--c-bakery);
+    font-family:Pretendard,sans-serif;letter-spacing:.2px;
+  }
+  .badge.closed{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+  li.item.visited .itembtn{padding-right:66px}
+  .stampmark{
+    position:absolute;right:10px;top:50%;
+    transform:translateY(-50%) rotate(-11deg);
+    font-family:'Do Hyeon',sans-serif;font-size:12px;letter-spacing:1px;
+    color:var(--red);border:2px solid var(--red);border-radius:6px;
+    padding:2px 6px;opacity:.85;pointer-events:none;
+    background:color-mix(in srgb,var(--paper) 70%, transparent);
+  }
+
+  /* ---------- sheet ---------- */
+  .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+  .sheet[hidden]{display:none}
+  .backdrop{position:absolute;inset:0;background:rgba(20,16,12,.46);backdrop-filter:blur(1px)}
+  .panel{
+    position:relative;width:100%;max-height:89vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:var(--card);border-radius:22px 22px 0 0;
+    padding:8px 14px calc(22px + env(safe-area-inset-bottom));
+    box-shadow:0 -14px 40px -20px rgba(0,0,0,.5);
+    animation:up .22s ease-out;
+  }
+  @keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+  @media (min-width:700px){
+    .sheet{align-items:center}
+    .panel{max-width:620px;border-radius:20px;padding-bottom:20px;max-height:86vh}
+  }
+  .grab{width:38px;height:4px;border-radius:99px;background:var(--line);margin:5px auto 10px}
+  .sheetclose{
+    position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+    font-size:15px;line-height:1;cursor:pointer;font-family:inherit
+  }
+  .dhead{display:flex;gap:11px;align-items:flex-start;padding-right:40px}
+  .dnum{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-family:'Do Hyeon',sans-serif;font-size:17px
+  }
+  .dhead[data-cat="meal"] .dnum{background:var(--c-meal)}
+  .dhead[data-cat="bakery"] .dnum{background:var(--c-bakery)}
+  .dhead[data-cat="cafe"] .dnum{background:var(--c-cafe)}
+  .dtitle{min-width:0}
+  .dtitle h3{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:22px;margin:0;line-height:1.15;letter-spacing:.3px}
+  .dsub{font-size:12px;color:var(--sub);margin-top:4px}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--paper2);color:var(--sub)}
+  .tag.warn{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+
+  .rows{margin:13px 0 0;border-top:1px solid var(--line)}
+  .row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.45}
+  .row dt{flex:0 0 62px;color:var(--sub);font-size:11.5px;padding-top:1px}
+  .row dd{margin:0;min-width:0;flex:1}
+  .menus{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .menu{font-size:12px;background:var(--paper2);border-radius:7px;padding:3px 8px}
+  .menu b{font-weight:600}
+  .menu span{color:var(--sub);margin-left:5px}
+  .summ{font-size:13.5px;line-height:1.6;margin:12px 0 0}
+  .tipbox{
+    margin-top:10px;font-size:12.5px;line-height:1.55;color:var(--ink);
+    background:color-mix(in srgb,var(--c-bakery) 12%,transparent);
+    border-left:3px solid var(--c-bakery);border-radius:0 8px 8px 0;padding:8px 10px
+  }
+  .blogline{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--sub)}
+  .blogline b{font-weight:600;color:var(--ink)}
+  .embedwrap{margin-top:13px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--paper2)}
+  .embedwrap iframe{display:block}
+  .coord{font-size:10.5px;color:var(--sub);margin:5px 1px 0;font-variant-numeric:tabular-nums}
+  .acts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .act{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    text-decoration:none;font-size:14px;font-weight:700;border-radius:12px;padding:12px;
+    border:1.4px solid var(--line);background:var(--paper);color:var(--ink)
+  }
+  .act.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .act.stampbtn{border-style:dashed;color:var(--red);border-color:var(--red);cursor:pointer;font-family:inherit}
+  .act.stampbtn[aria-pressed="true"]{border-style:solid;background:var(--red);color:#fff}
+  .blog2{margin-top:7px;font-size:12px}
+  .blog2 a{color:var(--c-cafe)}
+
+  .empty{padding:18px 8px;font-size:13px;color:var(--sub);text-align:center}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <div class="hdrow">
+      <div>
+        <h1>성수동 맛집 지도</h1>
+        <p class="sub">제이팍 블로그 · 성수·뚝섬·서울숲 16곳</p>
+      </div>
+      <button class="stampbox" id="stampBtn" aria-pressed="false" title="가본 곳만 보기">
+        <span class="n"><b id="stampN">0</b><i>/16</i></span>
+        <span class="t">가본 곳</span>
+      </button>
+    </div>
+    <nav class="filters" id="filters" aria-label="분류 필터">
+      <button class="fchip" data-cat="all" aria-pressed="true"><span class="d"></span>전체</button>
+      <button class="fchip" data-cat="meal" aria-pressed="false"><span class="d"></span>식사</button>
+      <button class="fchip" data-cat="bakery" aria-pressed="false"><span class="d"></span>베이커리</button>
+      <button class="fchip" data-cat="cafe" aria-pressed="false"><span class="d"></span>카페·디저트</button>
+    </nav>
+  </header>
+
+  <div class="main">
+    <div class="col mapcol">
+      <section class="mapcard">
+        <div class="maptitle"><b>성수동 한눈에</b><span>핀을 누르면 자세히 볼 수 있어요</span></div>
+        <svg id="map" viewBox="0 0 1000 662" preserveAspectRatio="xMidYMid meet" role="img" aria-label="성수동 맛집 지도">
+          <defs>
+            <clipPath id="clip"><rect x="0" y="0" width="1000" height="662"/></clipPath>
+            <path id="pAcha" d="M60,18 L294,111 L560,205 L728,278 L1000,392"/>
+            <path id="pWang" d="M118,662 C140,556 154,438 162,337 C172,232 200,116 244,4"/>
+            <path id="pYeon" d="M452,330 C520,346 590,358 648,352 C692,347 716,320 728,278"/>
+            <path id="pTtuk" d="M700,392 C760,440 820,478 880,516 C930,548 970,580 1000,600"/>
+            <path id="pSeong" d="M612,262 C600,340 584,420 570,500 C560,556 552,610 548,662"/>
+            <path id="pGang" d="M0,600 C250,593 500,605 750,599 C880,596 950,599 1000,594"/>
+            <path id="pS2" d="M40,168 C96,172 146,178 206,190"/>
+            <path id="pS4" d="M92,84 L96,132 L100,178"/>
+            <path id="pSf" d="M0,300 C56,298 104,314 150,330"/>
+          </defs>
+          <g clip-path="url(#clip)">
+            <rect class="land" x="0" y="0" width="1000" height="662"></rect>
+
+            <!-- 서울숲 -->
+            <path class="park" d="M0,118 C44,126 92,134 118,152 C142,170 150,212 152,252 C154,302 138,362 118,412 C98,456 48,470 0,472 Z"></path>
+            <!-- 한강변 공원 -->
+            <path class="park" d="M0,594 C180,586 360,596 540,592 C720,588 860,596 1000,590 L1000,612 L0,614 Z"></path>
+
+            <!-- 한강 -->
+            <path class="water" d="M0,612 C180,604 360,620 540,614 C720,608 860,618 1000,610 L1000,662 L0,662 Z"></path>
+            <!-- 중랑천 -->
+            <path class="water" d="M972,0 C948,130 940,270 942,400 C944,510 962,570 990,606 L1000,606 L1000,0 Z"></path>
+
+            <!-- 주요 도로 -->
+            <g class="roadcase">
+              <use href="#pAcha"></use><use href="#pWang"></use><use href="#pYeon"></use>
+              <use href="#pTtuk"></use><use href="#pSeong"></use>
+            </g>
+            <g class="roadlane">
+              <use href="#pAcha"></use><use href="#pWang"></use><use href="#pYeon"></use>
+              <use href="#pTtuk"></use><use href="#pSeong"></use>
+            </g>
+            <!-- 골목 -->
+            <g class="minor">
+              <use href="#pGang"></use><use href="#pS2"></use><use href="#pS4"></use><use href="#pSf"></use>
+            </g>
+
+            <!-- 지명 -->
+            <text class="plab" x="26" y="250" transform="rotate(-90 26 250)" text-anchor="middle">서울숲</text>
+            <text class="wlab" x="250" y="648" text-anchor="middle">한 강</text>
+            <text class="wlab" x="968" y="330" transform="rotate(90 968 330)" text-anchor="middle">중랑천</text>
+
+            <!-- 도로명 -->
+            <text class="rlab"><textPath href="#pAcha" startOffset="34%">아차산로</textPath></text>
+            <text class="rlab"><textPath href="#pWang" startOffset="58%">왕십리로</textPath></text>
+            <text class="rlab"><textPath href="#pYeon" startOffset="30%">연무장길</textPath></text>
+            <text class="rlab"><textPath href="#pTtuk" startOffset="26%">뚝섬로</textPath></text>
+            <text class="rlab"><textPath href="#pSeong" startOffset="40%">성수이로</textPath></text>
+            <text class="rlab"><textPath href="#pGang" startOffset="62%">강변북로</textPath></text>
+            <text class="rlab"><textPath href="#pS2" startOffset="18%">서울숲2길</textPath></text>
+            <text class="rlab"><textPath href="#pSf" startOffset="26%">서울숲길</textPath></text>
+
+            <!-- 지하철역 -->
+            <g class="station s2" transform="translate(294.4,110.8)">
+              <circle r="8"></circle>
+              <text class="stlab" x="0" y="-15" text-anchor="middle">뚝섬역</text>
+              <text class="stline" x="0" y="-27" text-anchor="middle">2호선</text>
+            </g>
+            <g class="station s2" transform="translate(728.4,278.1)">
+              <circle r="8"></circle>
+              <text class="stlab" x="13" y="5">성수역</text>
+              <text class="stline" x="13" y="18">2호선</text>
+            </g>
+            <g class="station sb" transform="translate(162.3,337.6)">
+              <circle r="8"></circle>
+              <text class="stlab" x="0" y="28" text-anchor="middle">서울숲역</text>
+              <text class="stline" x="0" y="40" text-anchor="middle">수인분당</text>
+            </g>
+
+            <g id="leaders"></g>
+            <g id="pins"></g>
+          </g>
+        </svg>
+        <div class="legend" id="legend">
+          <span><i style="background:var(--c-meal)"></i>식사</span>
+          <span><i style="background:var(--c-bakery)"></i>베이커리</span>
+          <span><i style="background:var(--c-cafe)"></i>카페·디저트</span>
+        </div>
+        <p class="mapnote">실제 위경도에 맞춘 개략도예요. 핀 번호는 최신 글 순이고, 겹치는 곳은 보기 쉽게 조금 옮겨 점선으로 이었어요.</p>
+      </section>
+    </div>
+
+    <div class="col">
+      <div class="listhead">
+        <h2>가게 목록</h2>
+        <span class="cnt" id="listCnt"></span>
+        <button class="vonly" id="vonly" aria-pressed="false">가본 곳만</button>
+      </div>
+      <ul class="list" id="list"></ul>
+      <p class="empty" id="emptyNote" hidden>조건에 맞는 가게가 없어요.</p>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="backdrop" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dname">
+    <div class="grab"></div>
+    <button class="sheetclose" data-close aria-label="닫기">✕</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var B = {lng0:127.0415, lng1:127.0615, lat0:37.5385, lat1:37.5490, W:1000, H:662};
+  function PX(lng){ return (lng - B.lng0) / (B.lng1 - B.lng0) * B.W; }
+  function PY(lat){ return (B.lat1 - lat) / (B.lat1 - B.lat0) * B.H; }
+
+  var CATNAME = {meal:'식사', bakery:'베이커리', cafe:'카페·디저트'};
+
+  var PLACES = [
+    {id:'huhu', no:1, name:'후후베이크', cat:'bakery',
+     addr:'서울 성동구 상원1길 13 1층', near:'뚝섬역 4번 출구 도보 3분',
+     hours:'12:00 ~ 19:30', closed:'토·일 정기휴무', parking:'전용 없음 · 성수1가1동 공영주차장',
+     menu:[['올리브스틱',''],['빨미까레',''],['애플 커스터드','5,200원']],
+     tags:['SBS 생활의 달인'],
+     summary:'겹겹이 살아있는 결의 페스츄리 전문점. 원조 올리브스틱과 냉동 보관해 먹는 빨미까레가 대표 메뉴예요.',
+     tip:'오픈 직후(12시)보다 12:30~13:00에 가면 진열대가 가장 잘 채워져 있어요. 재료 소진 시 조기 마감.',
+     date:'2026.12.04', lat:37.545116, lng:127.048765,
+     blogUrl:'https://blog.naver.com/j-park23/224503474777',
+     blogTitle:'성수 맛집 빵지순례 "후후베이크" 생활의 달인 빵집!',
+     mapsUrl:'http://place.map.kakao.com/82106380', status:'open', ox:0, oy:0},
+
+    {id:'menno', no:2, name:'멘노아지 성수점', cat:'meal',
+     addr:'서울 성동구 연무장5가길 7 106호 (현대테라스타워 1층)', near:'성수역 4번 출구 도보 3분',
+     hours:'11:00 ~ 21:30 (라스트오더 20:30)', closed:'연중무휴', parking:'현대테라스타워 지하주차 1시간 15분 무료',
+     menu:[['매운돈코츠라멘','10,000원'],['마제소바','11,000원'],['츠케멘','13,000원'],['차슈동','10,000원']],
+     tags:['1인 바석','태블릿 주문'],
+     summary:'성수역 인근 직장인 점심 성지. 칼칼한 매운돈코츠라멘과 마제소바, 혼밥하기 좋은 1인 바석.',
+     tip:'점심 12시엔 대기가 있어요. 입구 캐치테이블 키오스크로 접수하면 회전이 빨라 금방 빠집니다.',
+     date:'2026.12.02', lat:37.544077, lng:127.053404,
+     blogUrl:'https://blog.naver.com/j-park23/224500671290',
+     blogTitle:'성수 맛집 추천 "멘노아지 성수점" 직장인 점심 핫플!',
+     mapsUrl:'http://place.map.kakao.com/1085389431', status:'open', ox:0, oy:-28},
+
+    {id:'alaska', no:3, name:'르 알래스카', cat:'bakery',
+     addr:'서울 성동구 연무장길 20-1', near:'성수역 4번 출구 도보 5분',
+     hours:'08:00 ~ 20:00', closed:'연중무휴 (조기 소진 시 마감)', parking:'전용 없음 · 성수2가1동 공영주차장',
+     menu:[['치아바타(감자·바질·올리브)',''],['르 알래스카 소금빵',''],['초코소라빵','']],
+     tags:['2009년부터'],
+     summary:'르방 발효종으로 10년 넘게 빵을 구워온 연무장길 터줏대감. 담백한 식사빵이 강점이에요.',
+     tip:'성수 카페 대부분이 11시 이후 여는 것과 달리 아침 8시 오픈이라 모닝커피에 좋아요.',
+     date:'2026.11.29', lat:37.543402, lng:127.051729,
+     blogUrl:'https://blog.naver.com/j-park23/224496575811',
+     blogTitle:'성수 맛집 추천 "르 알래스카" 성수 빵지순례 필수코스!',
+     mapsUrl:'http://place.map.kakao.com/589793117', status:'open', ox:0, oy:0},
+
+    {id:'ferien', no:4, name:'페리엔서울치즈케이크', cat:'cafe',
+     addr:'서울 성동구 왕십리로2길 30 1층', near:'서울숲역 1번 출구 도보 5분 · 뚝섬역 6번 출구 도보 8분',
+     hours:'화~토 10:00 ~ 20:00', closed:'일·월 정기휴무', parking:'전용 없음 · 서울숲 공영주차장',
+     menu:[['서울치즈케이크',''],['플레인 바스크',''],['레몬커드치즈케이크','']],
+     tags:['SBS 생활의 달인'],
+     summary:'생활의 달인 "서울 최고의 치즈케이크" 편에 소개된 집. 꾸덕한 바스크와 상큼한 레몬커드.',
+     tip:'테이크아웃 음료 1,500원 할인, 4·6구는 기프트박스 무료 포장이에요.',
+     date:'2026.11.26', lat:37.542789, lng:127.048055,
+     blogUrl:'https://blog.naver.com/j-park23/224492445649',
+     blogTitle:'성수 디저트 맛집 "페리엔서울 치즈케이크" 방문후기!',
+     mapsUrl:'http://place.map.kakao.com/2081651852', status:'open', ox:0, oy:0},
+
+    {id:'baking', no:5, name:'성수 베이킹 스튜디오', cat:'bakery',
+     addr:'서울 성동구 서울숲2길 46', near:'뚝섬역·서울숲역 도보 거리',
+     hours:'08:00 ~ 22:00', closed:'연중무휴', parking:'주차 불가 · 서울숲 공영주차장',
+     menu:[['전통 바게트',''],['치즈 올리브 치아바타',''],['소금빵·프레첼·스콘','']],
+     tags:['유퀴즈 온 더 블럭','제과기능장'],
+     summary:'제과기능장 황석용 명장이 굽는 바게트·치아바타. 오픈 이후 바게트 32만 개를 판매한 집.',
+     tip:'1층에서 빵을 고르고 2층 카페에서 먹어요. 문의 02-461-1233.',
+     date:'2026.09.14', lat:37.546185, lng:127.043759,
+     blogUrl:'https://blog.naver.com/j-park23/224410773312',
+     blogTitle:'성수동 빵집 "성수베이킹 스튜디오" 바게트 성지 발견!',
+     mapsUrl:'http://place.map.kakao.com/799001769', status:'open', ox:0, oy:0},
+
+    {id:'milestone', no:6, name:'마일스톤 커피 성수점', cat:'cafe',
+     addr:'서울 성동구 서울숲4길 15 1층', near:'서울숲역 도보 5분',
+     hours:'10:00 ~ 21:00 (라스트오더 20:30)', closed:'연중무휴', parking:'전용 없음 · 인근 공영주차장',
+     menu:[['비엔나 커피',''],['카페라떼',''],['마스카포네 티라미수','']],
+     tags:['로스팅 카페'],
+     summary:'가로수길·한남동에서 온 로스팅 카페의 성수점. 비엔나커피와 수제 티라미수, 아늑한 우드톤.',
+     tip:'주말 피크엔 웨이팅이 있어요. 우유는 귀리·두유·아몬드·코코넛으로 바꿀 수 있어요.',
+     date:'2026.09.01', lat:37.547447, lng:127.042786,
+     blogUrl:'https://blog.naver.com/j-park23/224396848722',
+     blogTitle:'성수동 커피 맛집 "마일스톤 커피 성수점" 비엔나커피·티라미수',
+     mapsUrl:'http://place.map.kakao.com/404659840', status:'open', ox:-6, oy:-18},
+
+    {id:'oshi', no:7, name:'오시 블랙 성수', cat:'meal',
+     addr:'서울 성동구 서울숲4길 22-18 지하1층', near:'서울숲역 5번 출구·뚝섬역 8번 출구 도보 5~7분',
+     hours:'12:00 ~ 22:30 (라스트오더 20:50)', closed:'연중무휴', parking:'주차 정보 없음 · 대중교통 권장',
+     menu:[['클래식 오시노미야키',''],['야끼소바 삼겹살말이',''],['기린 생맥주·하이볼','']],
+     tags:['캐치테이블'],
+     summary:'서울숲 골목 지하의 철판 오꼬노미야끼·야끼소바 집. 낮술하기 좋은 생맥주 라인업.',
+     tip:'테이블마다 개별 철판이라 끝까지 따뜻해요. 피크엔 입구 캐치테이블로 접수하세요.',
+     date:'2026.08.26', lat:37.546830, lng:127.043004,
+     blogUrl:'https://blog.naver.com/j-park23/224390402359',
+     blogTitle:'성수 맛집 오꼬노미야끼 "오시 블랙 성수" 서울숲 야끼소바 맛집!',
+     mapsUrl:'http://place.map.kakao.com/1053305603', status:'open', ox:-3, oy:13},
+
+    {id:'imdonut', no:8, name:'아임도넛 성수점', cat:'cafe',
+     addr:'서울 성동구 연무장길 37-30 1·2층', near:'성수역 4번 출구 도보 5분',
+     hours:'11:00 ~ 20:00', closed:'연중무휴 (재료 소진 시 마감)', parking:'전용 없음',
+     menu:[['오리지널','2,900원'],['커스터드 크림','4,200원'],['생 프렌치 크루러','3,200원']],
+     tags:['후쿠오카 생도넛'],
+     summary:'후쿠오카에서 온 쫀득한 생도넛. 크림이 듬뿍인데 과하게 달지 않고 굿즈존도 있어요.',
+     tip:'테이크아웃 위주 매장. 평일 오전 10:50 도착하면 오픈런으로 금방 들어가요.',
+     date:'2026.07.29', lat:37.543663, lng:127.053936,
+     blogUrl:'https://blog.naver.com/j-park23/224361250074',
+     blogUrl2:'https://blog.naver.com/j-park23/224135314744',
+     date2:'2026.01.05',
+     blogTitle:'성수 맛집 후쿠오카에서 날아온 "아임도넛 성수" 인생 디저트',
+     mapsUrl:'http://place.map.kakao.com/2139543219', status:'open', ox:30, oy:-18},
+
+    {id:'kosi', no:9, name:'코시 성수점', cat:'meal',
+     addr:'서울 성동구 상원1길 31 1층', near:'성수역 도보 5분',
+     hours:'11:00 ~ 21:00 (브레이크 15:00~17:00 / 라스트오더 14:30·20:30)', closed:'연중무휴', parking:'주차 정보 없음',
+     menu:[['토리텐붓카케우동',''],['돈카츠','']],
+     tags:['생활의 달인'],
+     summary:'생활의 달인 건대점의 성수 신상. 쫄깃한 붓카케우동과 겉바속촉 돈카츠.',
+     tip:'평일 11시 오픈런이면 웨이팅 없이 입장, 11시 30분부터 자리가 찹니다.',
+     date:'2026.07.27', lat:37.546410, lng:127.047481,
+     blogUrl:'https://blog.naver.com/j-park23/224358923132',
+     blogTitle:'성수동 맛집 "코시 성수점" 붓카케우동과 바삭한 돈카츠',
+     mapsUrl:'http://place.map.kakao.com/1364120112', status:'open', ox:0, oy:0},
+
+    {id:'hanjung', no:10, name:'한정선 성수본점', cat:'cafe',
+     addr:'서울 성동구 연무장길 43-1 1층', near:'성수역 4번 출구 도보 5분',
+     hours:'12:00 ~ 22:00', closed:'연중무휴', parking:'전용 없음',
+     menu:[['생딸기 두바이 찹쌀떡','7,500원'],['두바이 찹쌀떡','6,500원'],['생딸기 찹쌀떡','4,200원']],
+     tags:['테이크아웃 전문'],
+     summary:'생과일 찹쌀떡 전문점. 카다이프·피스타치오가 들어간 두바이 찹쌀떡이 화제예요.',
+     tip:'두바이는 한정 수량이라 오전에 가야 볼 수 있어요. 바로 옆 카페에서 먹을 수 있습니다.',
+     date:'2026.07.26', lat:37.542928, lng:127.054178,
+     blogUrl:'https://blog.naver.com/j-park23/224358061580',
+     blogTitle:'성수 디저트 맛집 "한정선 성수본점" 두바이 생딸기 찹쌀떡',
+     mapsUrl:'http://place.map.kakao.com/1754511299', status:'open', ox:26, oy:-15},
+
+    {id:'haz', no:11, name:'하츠베이커리 성수점', cat:'bakery',
+     addr:'서울 성동구 연무장길 37-14 1·2·3층', near:'성수역 도보 5분',
+     hours:'10:30 ~ 20:30 (라스트오더 20:00)', closed:'연중무휴', parking:'전용 없음',
+     menu:[['메론 샌드베이글',''],['명란바게트',''],['공주밤팥빵','']],
+     tags:['2~3층 카페'],
+     summary:'샌드베이글과 팥빵으로 입소문. 2·3층 카페 자리가 넓어 성수에서 드물게 여유로워요.',
+     tip:'평일 12시엔 웨이팅 없이 입장. 대기해도 5팀 이내로 빠지는 편이에요.',
+     date:'2026.07.24', lat:37.543289, lng:127.053749,
+     blogUrl:'https://blog.naver.com/j-park23/224356170520',
+     blogTitle:'성수 빵지순례 "하츠베이커리" 웨이팅 없이 들어간 꿀팁',
+     mapsUrl:'http://place.map.kakao.com/776967629', status:'open', ox:0, oy:44},
+
+    {id:'etre', no:12, name:'에트레베이크하우스', cat:'bakery',
+     addr:'서울 성동구 연무장길 37-5 1·2층', near:'성수역 3번 출구 인근',
+     hours:'10:00 ~ 21:00', closed:'연중무휴 (빵 소진 시 마감)', parking:'전용 없음',
+     menu:[['명란마요 소금빵',''],['소금빵·초코 소금빵',''],['버터떡','']],
+     tags:['박세리 추천'],
+     summary:'박세리도 반한 소금빵 성지. 명란마요 소금빵과 시그니처 에트레 라떼가 인기예요.',
+     tip:'버터떡은 11시·14시 두 번 나와요. 주말엔 포장·매장 대기줄이 같습니다.',
+     date:'2026.04.04', lat:37.543272, lng:127.053443,
+     blogUrl:'https://blog.naver.com/j-park23/224240305839',
+     blogTitle:'성수 맛집 "에트레베이크 하우스" 박세리도 반한 소금빵 성지',
+     mapsUrl:'http://place.map.kakao.com/234604437', status:'open', ox:-37, oy:23},
+
+    {id:'pipe', no:13, name:'파이프그라운드 서울숲점', cat:'meal',
+     addr:'서울 성동구 왕십리로 83-21 지하1층 B124·B125호 (디뮤지엄 G층)',
+     near:'서울숲역 4번 출구와 바로 연결',
+     hours:'11:30 ~ 21:00 (라스트오더 20:10)', closed:'연중무휴', parking:'디뮤지엄 건물 주차 (식사 시 지원 확인)',
+     menu:[['옥수수 피자',''],['화이트 라구 파스타',''],['토마토 가지 라자냐','']],
+     tags:['디뮤지엄 G층'],
+     summary:'서울숲역과 바로 이어지는 디뮤지엄 G층. 옥수수 피자와 화이트 라구 파스타, 넓은 단체석.',
+     tip:'비가 와도 역에서 바로 연결돼요. 예약·웨이팅 시스템이 잘 갖춰져 있습니다.',
+     date:'2026.03.26', lat:37.543933, lng:127.044244,
+     blogUrl:'https://blog.naver.com/j-park23/224229834455',
+     blogTitle:'[서울숲 맛집] "파이프그라운드" 옥수수 피자 & 화이트 라구 파스타',
+     mapsUrl:'http://place.map.kakao.com/93396236', status:'open', ox:0, oy:0},
+
+    {id:'tenne', no:14, name:'테니 (TENNÉ)', cat:'cafe',
+     addr:'서울 성동구 뚝섬로17가길 55 1층', near:'성수역 4번 출구 근처',
+     hours:'10:00 ~ 21:00 (브런치 10:00~17:00)', closed:'연중무휴', parking:'주차 가능',
+     menu:[['리얼 바닐라 플랑',''],['두바이 초콜릿 뺑스위스',''],['패티 멜트 샌드위치','']],
+     tags:['블루리본 2026','폐업'],
+     summary:'블루리본 2026에 오른 브런치·베이커리. 리얼 바닐라 플랑과 두바이 초콜릿 뺑스위스가 대표였어요.',
+     tip:'글을 쓴 2026년 3월 이후 폐업했어요. 2026-08-28 인허가 폐업 처리, 신사동으로 옮겼습니다. 방문 전 확인하세요.',
+     date:'2026.03.23', lat:37.541180, lng:127.059310,
+     blogUrl:'https://blog.naver.com/j-park23/224226123412',
+     blogTitle:'[성수 브런치 맛집] 테니(TENNE) 블루리본 2026 선정!',
+     mapsUrl:'https://maps.google.com/?cid=5378620944050689290', status:'closed', ox:0, oy:0},
+
+    {id:'iride', no:15, name:'이리데센트', cat:'cafe',
+     addr:'서울 성동구 서울숲4길 20-1 1층', near:'서울숲역 도보 5분',
+     hours:'10:00 ~ 22:00', closed:'연중무휴', parking:'전용 없음',
+     menu:[['이리데센트 라떼','6,000원'],['아메리카노','5,000원'],['솔티 크림 모카','6,800원'],['깻잎 스무디','']],
+     tags:['블루리본 2024'],
+     summary:'조선호텔 출신 바리스타가 운영하는 스페셜티 카페. 묵직하고 끝맛이 달콤한 시그니처 라떼.',
+     tip:'점심엔 웨이팅이 있지만 회전이 빨라요. 매장 와이파이는 iridesecent2024.',
+     date:'2026.01.10', lat:37.547154, lng:127.043160,
+     blogUrl:'https://blog.naver.com/j-park23/224141343533',
+     blogTitle:'성수동 커피 맛집 "이리데센트" 후기 성수동핫플 라떼맛집',
+     mapsUrl:'http://place.map.kakao.com/160030527', status:'open', ox:41, oy:2},
+
+    {id:'taco', no:16, name:'타코튜즈데이 성수본점', cat:'meal',
+     addr:'서울 성동구 왕십리로10길 10 1층', near:'뚝섬역 도보 5분',
+     hours:'11:00 ~ 22:00 (평일 브레이크 15:00~17:00)', closed:'연중무휴', parking:'전용 없음',
+     menu:[['치미창가','17,000원'],['뚱새우 타코','1만 원대 중반'],['갈릭쏘울 3단 파히타','44,800원']],
+     tags:['멕시칸'],
+     summary:'성수동 골목의 멕시칸. 바삭한 치미창가와 뚱뚱한 새우 타코, 2~3인용 파히타 플래터.',
+     tip:'주말·저녁은 대기가 길어요. 평일 오픈런을 추천하고, 매장은 조금 협소합니다.',
+     date:'2026.01.07', lat:37.546734, lng:127.045595,
+     blogUrl:'https://blog.naver.com/j-park23/224138057064',
+     blogTitle:'성수동 타코 맛집 "타코튜즈데이" 성수본점 후기',
+     mapsUrl:'http://place.map.kakao.com/1248595613', status:'open', ox:0, oy:0}
+  ];
+
+  var byId = {};
+  PLACES.forEach(function(p){ byId[p.id] = p; });
+
+  var state = { cat:'all', visitedOnly:false, sel:null };
+  var visited = {};
+  var hasLS = true;
+  try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); } catch(e){ hasLS = false; }
+
+  function isVisited(id){
+    if (id in visited) return visited[id];
+    var v = false;
+    if (hasLS){ try { v = localStorage.getItem('visited_' + id) === '1'; } catch(e){ v = false; } }
+    visited[id] = v;
+    return v;
+  }
+  function setVisited(id, on){
+    visited[id] = on;
+    if (hasLS){
+      try {
+        if (on) localStorage.setItem('visited_' + id, '1');
+        else localStorage.removeItem('visited_' + id);
+      } catch(e){}
+    }
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function visible(p){
+    if (state.cat !== 'all' && p.cat !== state.cat) return false;
+    if (state.visitedOnly && !isVisited(p.id)) return false;
+    return true;
+  }
+
+  /* ---------------- map pins ---------------- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var pinsG = document.getElementById('pins');
+  var leadG = document.getElementById('leaders');
+
+  function svgEl(tag, attrs){
+    var el = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function buildMap(){
+    var frag = document.createDocumentFragment();
+    var lfrag = document.createDocumentFragment();
+
+    PLACES.forEach(function(p){
+      var x = PX(p.lng), y = PY(p.lat);
+      var cx = x + (p.ox || 0), cy = y + (p.oy || 0);
+
+      if (p.ox || p.oy){
+        var ln = svgEl('line', {x1:cx, y1:cy, x2:x, y2:y, 'class':'leader'});
+        lfrag.appendChild(ln);
+      }
+
+      var g = svgEl('g', {
+        'class':'pin' + (p.status === 'closed' ? ' closedplace' : ''),
+        'data-id':p.id, 'data-cat':p.cat,
+        transform:'translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ')',
+        'aria-label':p.name
+      });
+      g.appendChild(svgEl('circle', {r:30, fill:'transparent'}));
+      g.appendChild(svgEl('circle', {r:21, 'class':'chip'}));
+      var t = svgEl('text', {'class':'num', x:0, y:1});
+      t.textContent = p.no;
+      g.appendChild(t);
+      if (p.ox || p.oy) g.appendChild(svgEl('circle', {cx:(x-cx).toFixed(1), cy:(y-cy).toFixed(1), r:4.4, 'class':'dot'}));
+      g.appendChild(svgEl('circle', {r:21, 'class':'halo', stroke:'currentColor'}));
+
+      g.addEventListener('click', function(){ select(p.id, true); });
+      frag.appendChild(g);
+    });
+
+    leadG.appendChild(lfrag);
+    pinsG.appendChild(frag);
+  }
+
+  function paintPins(){
+    Array.prototype.forEach.call(pinsG.children, function(g){
+      var p = byId[g.getAttribute('data-id')];
+      g.classList.toggle('dim', !visible(p));
+      g.classList.toggle('sel', state.sel === p.id);
+      var chip = g.querySelector('.chip');
+      var halo = g.querySelector('.halo');
+      chip.setAttribute('r', state.sel === p.id ? 26 : 21);
+      halo.setAttribute('r', state.sel === p.id ? 26 : 21);
+    });
+  }
+
+  /* ---------------- list ---------------- */
+  var listEl = document.getElementById('list');
+  var cntEl = document.getElementById('listCnt');
+  var emptyEl = document.getElementById('emptyNote');
+
+  function renderList(){
+    var rows = PLACES.filter(visible);
+    cntEl.textContent = rows.length + '곳';
+    emptyEl.hidden = rows.length > 0;
+    listEl.innerHTML = rows.map(function(p){
+      var v = isVisited(p.id);
+      return '<li class="item' + (state.sel === p.id ? ' sel' : '') + (v ? ' visited' : '') + '" data-id="' + p.id + '" data-cat="' + p.cat + '">' +
+        '<button class="itembtn" type="button" aria-label="' + esc(p.name) + ' 자세히 보기">' +
+          '<span class="num" aria-hidden="true">' + p.no + '</span>' +
+          '<span class="ittxt">' +
+            '<span class="itname">' + esc(p.name) +
+              (p.status === 'closed' ? '<span class="badge closed">폐업</span>' : '') +
+            '</span>' +
+            '<span class="itmeta">' + CATNAME[p.cat] + ' · ' + esc(p.near) + '</span>' +
+            '<span class="ithours">' + esc(p.hours) + '</span>' +
+          '</span>' +
+        '</button>' +
+        (v ? '<span class="stampmark" aria-hidden="true">다녀옴</span>' : '') +
+      '</li>';
+    }).join('');
+  }
+
+  listEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.itembtn');
+    if (!btn) return;
+    var li = btn.closest('.item');
+    select(li.getAttribute('data-id'), true);
+  });
+
+  /* ---------------- detail sheet ---------------- */
+  var sheet = document.getElementById('sheet');
+  var sheetBody = document.getElementById('sheetBody');
+
+  function sheetHTML(p){
+    var v = isVisited(p.id);
+    var coord = p.lat.toFixed(6) + ', ' + p.lng.toFixed(6);
+    var menus = p.menu.map(function(m){
+      return '<span class="menu"><b>' + esc(m[0]) + '</b>' + (m[1] ? '<span>' + esc(m[1]) + '</span>' : '') + '</span>';
+    }).join('');
+
+    return '' +
+      '<div class="dhead" data-cat="' + p.cat + '">' +
+        '<span class="dnum">' + p.no + '</span>' +
+        '<div class="dtitle">' +
+          '<h3 id="dname">' + esc(p.name) + '</h3>' +
+          '<div class="dsub">' + CATNAME[p.cat] + ' · ' + esc(p.date) + ' 글</div>' +
+          '<div class="tags">' +
+            (p.status === 'closed' ? '<span class="tag warn">폐업 · 방문 전 확인</span>' : '') +
+            p.tags.filter(function(t){ return t !== '폐업'; }).map(function(t){
+              return '<span class="tag">' + esc(t) + '</span>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<dl class="rows">' +
+        '<div class="row"><dt>주소</dt><dd>' + esc(p.addr) + '</dd></div>' +
+        '<div class="row"><dt>가는 길</dt><dd>' + esc(p.near) + '</dd></div>' +
+        '<div class="row"><dt>영업시간</dt><dd>' + esc(p.hours) + '</dd></div>' +
+        '<div class="row"><dt>휴무</dt><dd>' + esc(p.closed) + '</dd></div>' +
+        '<div class="row"><dt>주차</dt><dd>' + esc(p.parking) + '</dd></div>' +
+        '<div class="row"><dt>대표 메뉴</dt><dd><span class="menus">' + menus + '</span></dd></div>' +
+      '</dl>' +
+
+      '<p class="summ">' + esc(p.summary) + '</p>' +
+      '<div class="tipbox">' + esc(p.tip) + '</div>' +
+      '<p class="blogline">블로그 원문 · <b>' + esc(p.blogTitle) + '</b></p>' +
+
+      '<div class="embedwrap">' +
+        '<iframe src="https://maps.google.com/maps?q=' + p.lat.toFixed(6) + ',' + p.lng.toFixed(6) + '&z=16&output=embed" ' +
+          'style="width:100%;height:240px;border:0" loading="lazy" title="' + esc(p.name) + ' 위치 지도"></iframe>' +
+      '</div>' +
+      '<p class="coord">좌표 ' + coord + ' · 지도는 핀 위치를 보여줘요</p>' +
+
+      '<div class="acts">' +
+        '<a class="act primary" href="' + esc(p.mapsUrl) + '" target="_blank" rel="noopener">지도 앱에서 열기</a>' +
+        '<a class="act" href="' + esc(p.blogUrl) + '" target="_blank" rel="noopener">제이팍 블로그 글 보기</a>' +
+        (p.blogUrl2 ? '<p class="blog2">첫 방문기: <a href="' + esc(p.blogUrl2) + '" target="_blank" rel="noopener">' + esc(p.date2) + ' 첫 방문기 보기</a></p>' : '') +
+        '<button class="act stampbtn" type="button" data-stamp="' + p.id + '" aria-pressed="' + (v ? 'true' : 'false') + '">' +
+          (v ? '✓ 다녀온 곳으로 표시됨' : '다녀온 곳으로 표시') +
+        '</button>' +
+      '</div>';
+  }
+
+  function openSheet(p){
+    sheetBody.innerHTML = sheetHTML(p);
+    sheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSheet(){
+    sheet.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  sheet.addEventListener('click', function(e){
+    if (e.target.hasAttribute('data-close')) { closeSheet(); return; }
+    var st = e.target.closest('[data-stamp]');
+    if (st){
+      var id = st.getAttribute('data-stamp');
+      var on = !isVisited(id);
+      setVisited(id, on);
+      st.setAttribute('aria-pressed', on ? 'true' : 'false');
+      st.textContent = on ? '✓ 다녀온 곳으로 표시됨' : '다녀온 곳으로 표시';
+      updateStampCount();
+      renderList();
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !sheet.hidden) closeSheet();
+  });
+
+  /* ---------------- selection ---------------- */
+  function select(id, scrollToList){
+    state.sel = id;
+    paintPins();
+    renderList();
+    var p = byId[id];
+    if (!p) return;
+    openSheet(p);
+  }
+
+  /* ---------------- filters ---------------- */
+  var filterEl = document.getElementById('filters');
+  filterEl.addEventListener('click', function(e){
+    var b = e.target.closest('.fchip');
+    if (!b) return;
+    state.cat = b.getAttribute('data-cat');
+    Array.prototype.forEach.call(filterEl.children, function(c){
+      c.setAttribute('aria-pressed', c === b ? 'true' : 'false');
+    });
+    paintPins();
+    renderList();
+  });
+
+  var vonlyBtn = document.getElementById('vonly');
+  var stampBtn = document.getElementById('stampBtn');
+  function setVisitedOnly(on){
+    state.visitedOnly = on;
+    vonlyBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    stampBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    paintPins();
+    renderList();
+  }
+  vonlyBtn.addEventListener('click', function(){ setVisitedOnly(!state.visitedOnly); });
+  stampBtn.addEventListener('click', function(){ setVisitedOnly(!state.visitedOnly); });
+
+  function updateStampCount(){
+    var n = PLACES.filter(function(p){ return isVisited(p.id); }).length;
+    document.getElementById('stampN').textContent = n;
+  }
+
+  /* ---------------- boot ---------------- */
+  buildMap();
+  paintPins();
+  renderList();
+  updateStampCount();
+})();
+</script>
+</body>
+</html>
