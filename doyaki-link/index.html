@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>도약이 | 링크 허브</title>
+  <meta name="description" content="도약이의 공식 링크 모음. AI·자동화 실사용 후기와 블로그·유튜브·틱톡·스레드 채널을 한곳에서 만나보세요.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="도약이 | 링크 허브">
+  <meta property="og:description" content="먼저 해 보고 솔직하게 알려주는 직장인 · AI/자동화 &amp; 실사용 후기">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b5bf0'/%3E%3Cpath d='M32 12l5 15 15 5-15 5-5 15-5-15-15-5 15-5z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    /* ===== 테마 변수 ===== */
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6fb;
+      --glow-1: rgba(124, 92, 250, 0.16);
+      --glow-2: rgba(6, 182, 212, 0.12);
+      --surface: #ffffff;
+      --surface-hover: #ffffff;
+      --text: #16181d;
+      --text-soft: #3a3f4b;
+      --muted: #6b7280;
+      --border: rgba(20, 24, 40, 0.08);
+      --border-hover: rgba(99, 102, 241, 0.38);
+      --brand: #5b5bf0;
+      --brand-soft: #eeefff;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 16px rgba(16, 24, 40, 0.05);
+      --shadow-hover: 0 2px 4px rgba(16, 24, 40, 0.05), 0 12px 24px rgba(76, 81, 191, 0.14);
+      --feature-a: #5b5bf0;
+      --feature-b: #8b5cf6;
+      --feature-c: #a855f7;
+      --feature-shadow: 0 10px 24px rgba(91, 91, 240, 0.32);
+      --divider: rgba(20, 24, 40, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0d12;
+        --glow-1: rgba(124, 92, 250, 0.22);
+        --glow-2: rgba(6, 182, 212, 0.12);
+        --surface: #151821;
+        --surface-hover: #1a1e29;
+        --text: #f2f4f8;
+        --text-soft: #d5dae4;
+        --muted: #98a2b3;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-hover: rgba(139, 148, 255, 0.55);
+        --brand: #8b93ff;
+        --brand-soft: rgba(99, 102, 241, 0.18);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.25);
+        --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 26px rgba(0, 0, 0, 0.4);
+        --feature-shadow: 0 10px 26px rgba(76, 61, 220, 0.45);
+        --divider: rgba(255, 255, 255, 0.07);
+      }
+    }
+
+    /* ===== 기본 ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+        "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(620px 420px at 88% -60px, var(--glow-1), transparent 68%),
+        radial-gradient(520px 400px at -60px 140px, var(--glow-2), transparent 66%);
+      background-repeat: no-repeat;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 40px 18px 36px;
+      padding-left: max(18px, env(safe-area-inset-left));
+      padding-right: max(18px, env(safe-area-inset-right));
+    }
+
+    /* ===== 프로필 ===== */
+    .profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 4px 0 6px;
+    }
+
+    .avatar-ring {
+      padding: 3px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--feature-a), var(--feature-c) 55%, #22d3ee);
+      box-shadow: 0 8px 22px rgba(91, 91, 240, 0.22);
+    }
+
+    .avatar {
+      display: block;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      object-fit: cover;
+      background: var(--surface);
+    }
+
+    .name {
+      margin: 14px 0 0;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .handle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--brand);
+      letter-spacing: 0.01em;
+    }
+
+    .bio {
+      margin: 14px 0 0;
+      max-width: 340px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted);
+      word-break: keep-all;
+      text-wrap: balance;
+    }
+
+    .bio strong {
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .bio-sub {
+      display: inline-block;
+      margin-top: 1px;
+    }
+
+    /* ===== 섹션 ===== */
+    main { margin-top: 6px; }
+
+    .section { margin-top: 26px; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--muted);
+    }
+
+    .section-title::before {
+      content: "";
+      flex: 0 0 auto;
+      width: 4px;
+      height: 14px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--feature-a), var(--feature-c));
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ===== 카드 공통 ===== */
+    .card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      min-height: 62px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform 0.18s ease, box-shadow 0.18s ease,
+        border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .card:active { transform: scale(0.98); }
+
+    .card:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 3px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover {
+        transform: translateY(-2px);
+        background: var(--surface-hover);
+        border-color: var(--border-hover);
+        box-shadow: var(--shadow-hover);
+      }
+      .card:hover .card-arrow { transform: translateX(3px); color: var(--brand); }
+    }
+
+    .card-icon {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #fff;
+      user-select: none;
+    }
+
+    .card-icon svg { display: block; width: 22px; height: 22px; }
+
+    .icon-naver { background: #03c75a; }
+    .icon-tistory { background: #ff5b00; }
+    .icon-youtube { background: #ff0000; }
+    .icon-tiktok { background: #111111; }
+    .icon-threads { background: #111111; }
+    .icon-post { background: var(--brand-soft); color: var(--brand); }
+    .icon-post svg { width: 21px; height: 21px; }
+
+    @media (prefers-color-scheme: dark) {
+      .icon-tiktok, .icon-threads { background: #f2f4f8; color: #0b0d12; }
+    }
+
+    .card-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .overline {
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.42;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    .card-title .keep { display: inline-block; }
+
+    .card-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
+    .card-arrow {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      color: var(--muted);
+      opacity: 0.8;
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    .card-arrow svg { display: block; width: 18px; height: 18px; }
+
+    /* ===== 강조 카드 (피클 초대장) ===== */
+    .card-featured {
+      overflow: hidden;
+      min-height: 92px;
+      padding: 18px 16px;
+      gap: 14px;
+      border: 0;
+      border-radius: 20px;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--feature-a) 0%, var(--feature-b) 55%, var(--feature-c) 100%);
+      box-shadow: var(--feature-shadow);
+    }
+
+    .card-featured::after {
+      content: "";
+      position: absolute;
+      top: -46px;
+      right: -30px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 68%);
+      pointer-events: none;
+    }
+
+    .card-featured > * { position: relative; z-index: 1; }
+
+    .featured-icon {
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .featured-icon svg { display: block; width: 26px; height: 26px; }
+
+    .badge {
+      align-self: flex-start;
+      display: inline-block;
+      margin-bottom: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .card-featured .card-title {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .card-featured .card-desc {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .card-featured .card-arrow { color: #ffffff; opacity: 0.95; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card-featured:hover {
+        background: linear-gradient(135deg, var(--feature-a) 0%, var(--feature-b) 55%, var(--feature-c) 100%);
+        border-color: transparent;
+        box-shadow: 0 14px 30px rgba(91, 91, 240, 0.42);
+      }
+      .card-featured:hover .card-arrow { color: #ffffff; }
+    }
+
+    /* ===== 쿠팡 파트너스 슬롯 (주석 해제 시 사용) ===== */
+    .card-partner .card-icon { background: #fff0e6; color: #e44b1b; }
+    .card-partner .card-tag {
+      display: inline-block;
+      align-self: flex-start;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      vertical-align: middle;
+    }
+
+    /* ===== 하단 ===== */
+    .footer {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--divider);
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .notice {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.65;
+      word-break: keep-all;
+      text-wrap: balance;
+    }
+
+    .copyright {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    @media (max-width: 360px) {
+      .page { padding-top: 30px; }
+      .card { gap: 11px; padding: 12px; }
+      .card-icon { flex-basis: 38px; width: 38px; height: 38px; border-radius: 11px; }
+      .card-title { font-size: 14.5px; }
+      .card-featured .card-title { font-size: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .card-arrow { transition: none; }
+      .card:hover, .card:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="profile">
+      <div class="avatar-ring">
+        <img class="avatar" src="data:image/jpeg;base64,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" width="96" height="96" alt="도약이 프로필 이미지">
+      </div>
+      <h1 class="name">도약이</h1>
+      <p class="handle">@kim_11010</p>
+      <p class="bio"><strong>먼저 해 보고 솔직하게 알려주는 직장인</strong><br><span class="bio-sub">AI/자동화 &amp; 실사용 후기</span></p>
+    </header>
+
+    <main>
+
+      <!-- 1. 추천 · 초대장 -->
+      <section class="section" aria-labelledby="sec-recommend">
+        <h2 class="section-title" id="sec-recommend">추천 · 초대장</h2>
+        <div class="list">
+          <a class="card card-featured" href="https://pickle.com/i/Z76YC4BRQ9YG" target="_blank" rel="noopener noreferrer">
+            <span class="featured-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2.5l1.75 5.25L18 9.5l-5.25 1.75L11 16.5 9.25 11.25 4 9.5l5.25-1.75L11 2.5z"/><path d="M18.5 14.5l.85 2.4 2.4.85-2.4.85-.85 2.4-.85-2.4-2.4-.85 2.4-.85.85-2.4z"/></svg>
+            </span>
+            <span class="card-text">
+              <span class="badge">초대 혜택 포함</span>
+              <span class="card-title">피클 AI 초대장</span>
+              <span class="card-desc">나만의 AI 비서 시작하기</span>
+            </span>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. 최근 화제의 글 -->
+      <section class="section" aria-labelledby="sec-posts">
+        <h2 class="section-title" id="sec-posts">최근 화제의 글</h2>
+        <div class="list">
+          <a class="card" href="https://sufeel97.tistory.com/125" target="_blank" rel="noopener noreferrer">
+            <span class="card-icon icon-post" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h5M10 17h4"/></svg>
+            </span>
+            <span class="card-text">
+              <span class="card-title">Waveshare 1.75C 한글 음성 후기 (Muse 연동)</span>
+              <span class="card-desc">티스토리 · IT·기기 후기</span>
+            </span>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+
+          <a class="card" href="https://sufeel97.tistory.com/122" target="_blank" rel="noopener noreferrer">
+            <span class="card-icon icon-post" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h5M10 17h4"/></svg>
+            </span>
+            <span class="card-text">
+              <span class="card-title">직접 써 본 AI 에이전트 5종 장단점</span>
+              <span class="card-desc">티스토리 · AI 에이전트</span>
+            </span>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+
+          <a class="card" href="https://sufeel97.tistory.com/123" target="_blank" rel="noopener noreferrer">
+            <span class="card-icon icon-post" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h5M10 17h4"/></svg>
+            </span>
+            <span class="card-text">
+              <span class="card-title"><span class="keep">〈AI 강호록〉 1화 만화｜</span><br>한 지붕 여섯 고수</span>
+              <span class="card-desc">티스토리 · 연재 만화</span>
+            </span>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 3. 도약이 채널 모아보기 -->
+      <section class="section" aria-labelledby="sec-channels">
+        <h2 class="section-title" id="sec-channels">도약이 채널 모아보기</h2>
+        <div class="list">
+          <a class="card" href="https://blog.naver.com/sufeel97" target="_blank" rel="noopener noreferrer">
+            <span class="card-icon icon-naver" aria-hidden="true">N</span>
+            <span class="card-text">
+              <span class="overline">네이버 블로그</span>
+              <span class="card-title">도약이</span>
+            </span>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+
+          <a class="card" href="https://sufeel97.tistory.com" target="_blank" rel="noopener noreferrer">
+            <span class="card-icon icon-tistory" aria-hidden="true">T</span>
+            <span class="card-text">
+              <span class="overline">티스토리</span>
+              <span class="card-title">도약이의 AI 실험노트</span>
+            </span>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+
+          <a class="card" href="https://www.youtube.com/@sufeel97" target="_blank" rel="noopener noreferrer">
+            <span class="card-icon icon-youtube" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12 8 5.2z"/></svg>
+            </span>
+            <span class="card-text">
+              <span class="overline">유튜브</span>
+              <span class="card-title">도약이의 행복찾기</span>
+            </span>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+
+          <a class="card" href="https://www.tiktok.com/@sufeel97" target="_blank" rel="noopener noreferrer">
+            <span class="card-icon icon-tiktok" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+            </span>
+            <span class="card-text">
+              <span class="overline">틱톡</span>
+              <span class="card-title">@sufeel97</span>
+            </span>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+
+          <a class="card" href="https://www.threads.com/@kim_11010" target="_blank" rel="noopener noreferrer">
+            <span class="card-icon icon-threads" aria-hidden="true">@</span>
+            <span class="card-text">
+              <span class="overline">스레드</span>
+              <span class="card-title">@kim_11010</span>
+            </span>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4. 쿠팡 파트너스 / 추천템 슬롯 (비활성) -->
+      <!--
+        [쿠팡 파트너스 슬롯 사용 방법]
+        승인된 쿠팡 파트너스 링크가 준비되면 아래 두 슬롯 중 필요한 만큼 주석을 풀고,
+        href 값과 제목·설명을 실제 내용으로 바꾸면 카드가 바로 화면에 나타납니다.
+        섹션 제목이 필요하면 <h2 class="section-title">쿠팡 파트너스 추천템</h2> 를 슬롯 위에 함께 넣으세요.
+        슬롯을 지우지 않고 그대로 두면 화면에는 아무것도 보이지 않습니다.
+      -->
+
+      <!--
+      [쿠팡 파트너스 슬롯 1]
+      <a class="card card-partner" href="여기에_실제_쿠팡_파트너스_링크" target="_blank" rel="noopener noreferrer sponsored">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        </span>
+        <span class="card-text">
+          <span class="overline">쿠팡 파트너스</span>
+          <span class="card-title">추천템 제목을 입력하세요</span>
+          <span class="card-desc">한 줄 설명을 입력하세요</span>
+        </span>
+        <span class="card-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </span>
+      </a>
+      -->
+
+      <!--
+      [쿠팡 파트너스 슬롯 2]
+      <a class="card card-partner" href="여기에_실제_쿠팡_파트너스_링크" target="_blank" rel="noopener noreferrer sponsored">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        </span>
+        <span class="card-text">
+          <span class="overline">쿠팡 파트너스</span>
+          <span class="card-title">추천템 제목을 입력하세요</span>
+          <span class="card-desc">한 줄 설명을 입력하세요</span>
+        </span>
+        <span class="card-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </span>
+      </a>
+      -->
+
+    </main>
+
+    <footer class="footer">
+      <p class="notice">※ 일부 링크에는 추천인 초대 혜택 또는 제휴 수수료가 포함될 수 있습니다.</p>
+      <p class="copyright">© 도약이</p>
+    </footer>
+
+  </div>
+</body>
+</html>
